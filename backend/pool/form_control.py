@@ -4,13 +4,27 @@ from sqlalchemy import select
 from .audit import record
 from .cohort_models import Cohort, Wave
 from .cohorts import load_wave
-from .constants import FormState, ReportState, WaveState
+from .constants import FormState, ReportState, RetentionState, WaveState
 from .form_models import EditionRegister, FormItem, Item, ObservationForm
 from .report_control import get_report
+from .retention_models import RetentionCheck
 
 
 def available_items(db):
     return {item.id: item for item in db.scalars(select(Item))}
+
+
+def _passed_list(db, report_id, chosen):
+    """找出与即将签发组合完全一致的已通过验算单；签发只认通过的原名单。"""
+    rows = db.scalars(select(RetentionCheck).where(
+        RetentionCheck.report_id == report_id,
+        RetentionCheck.state == RetentionState.READY,
+        RetentionCheck.passed.is_(True),
+    ).order_by(RetentionCheck.id)).all()
+    for row in rows:
+        if row.item_ids is not None and set(row.item_ids) == chosen:
+            return row
+    return None
 
 
 def describe_form(form, items):
@@ -45,6 +59,8 @@ def revise(db, data, actor):
     factors = {loadings[item]["primary"] for item in chosen if loadings[item]["strong"]}
     if factors != {1, 2}:
         raise HTTPException(409, "下一轮观察表须各保留一个主要载荷达到阈值的条目。")
+    if _passed_list(db, report.id, chosen) is None:
+        raise HTTPException(409, "该留题组合尚未通过验算：每个教练组、两个因子的斯皮尔曼相关都须达到 0.90。")
     new_form = ObservationForm(
         edition=data.edition, title=data.title, state=FormState.ACTIVE, source_report_id=report.id,
         signed_by=actor, sections=[FormItem(item_id=item_id, position=i, factor=loadings[item_id]["primary"])

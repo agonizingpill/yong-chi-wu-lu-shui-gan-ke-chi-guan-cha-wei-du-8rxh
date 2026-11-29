@@ -4,10 +4,11 @@ import {entrance} from './pages/login.js';
 import {wavesPage} from './pages/waves.js';
 import {surveyPage} from './pages/survey.js';
 import {loadingsPage} from './pages/loadings.js';
+import {retentionPage} from './pages/retention.js';
 import {formsPage} from './pages/forms.js';
 
 const root=document.querySelector('#app');
-const pages={waves:wavesPage,survey:surveyPage,loadings:loadingsPage,editions:formsPage};
+const pages={waves:wavesPage,survey:surveyPage,loadings:loadingsPage,retention:retentionPage,editions:formsPage};
 let notice='';
 
 async function render() {

@@ -7,6 +7,7 @@ from sqlalchemy import text
 
 from .database import open_session
 from .report_control import do_pending
+from .retention_control import do_pending as do_retention
 from .settings import QUEUE_KEY, REDIS_URL
 
 logger = logging.getLogger("pool.worker")
@@ -21,9 +22,11 @@ def main():
             with open_session() as db:
                 db.execute(text("SELECT 1"))
                 has_work = do_pending(db)
+                # 验算单单独排队，中断后从队列状态恢复，只补未算完的组。
+                has_retention = do_retention(db)
             queue.ping()
             beat.touch()
-            if not has_work:
+            if not (has_work or has_retention):
                 queue.brpop(QUEUE_KEY, timeout=3)
         except Exception:
             logger.exception("Worker dependency or sampler failed; durable candidate retained")

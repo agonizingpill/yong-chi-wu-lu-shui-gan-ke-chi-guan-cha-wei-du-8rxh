@@ -28,3 +28,10 @@ class ReportState(StrEnum):
 class FormState(StrEnum):
     ACTIVE = "active"
     ARCHIVED = "archived"
+
+
+class RetentionState(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    READY = "ready"
+    FAILED = "failed"

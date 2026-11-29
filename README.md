@@ -21,14 +21,21 @@
 3. 10:10，使用四张一次性观察券补录；未同意匿名汇总、重复券和缺题会被拒绝。
 4. 10:35，晚课组达到 8 份，合计 28 份。观察岗冻结本轮后才送入合并因子拟合。
 5. 11:00，教研核校岗查看两条反向项目 CW-03、CW-06 和两个正交因子载荷。
-6. 11:20，核校通过后保留固定的 CW-01 和两个维度的代表项。选定四项发为 LW-02。
-7. 11:25，POND-1124 被封存，旧版 LW-01 归档。POND-1201 持有新版数量和班组名册，开始新一轮观察。
+6. 11:10，教研核校岗把候选留题名单提交到留题验算：整表和留题各打一套分，每个教练组两个因子的斯皮尔曼相关都要到 0.90。
+7. 11:20，核校通过且留题验算通过后，保留固定的 CW-01 和两个维度的代表项。选定四项发为 LW-02。
+8. 11:25，POND-1124 被封存，旧版 LW-01 归档。POND-1201 持有新版数量和班组名册，开始新一轮观察。
 
 ## 模型与保护
 
 各教练组至少 8 份、整个轮次至少 24 份，全部达到门槛才允许合并。观测记录不采集参与者姓名、联系方式或自由文本，不提供逐人明细。观察券按轮次哈希去重。所有长期保存的报告只有整轮载荷和统计，不输出各教练组的独立模型。查阅角色在低于门槛时仅能看到待补采标记。
 
 反向题转为 `6 - 原始分`，然后逐项标准化。Python worker 运行 sklearn 的两因子 FactorAnalysis，旋转为 varimax。模型保存每项载荷、共同度和残差、完整样本数、迭代数、输入摘要和种子 1084。常量题或未收敛时退回收集，原轮次重新开放。新表至少保留四题，必须包含固定的开场题和对每个因子主要载荷绝对值至少 0.45 的题。版本切换、新轮次及旧轮次封存在同一事务提交。
+
+## 留题验算
+
+教研核校岗可以对已核校的因子报告提交一份或多份留题名单，每份名单单独落一张验算单、各自计算。worker 用核校时的模型参数给冻结答卷打分：先按整张观察表算两个因子的 Thomson 因子分，再按留题名单只取这些条目重算同一模型下的因子分；在每个教练组内分别对两个因子比较两套分数，斯皮尔曼相关都达到 0.90 才算该组通过，全部教练组通过才算名单通过。
+
+旧报告没有保存模型参数时，用同一批冻结答卷按原种子和拟合设置重建，必须与原报告的输入摘要和逐项载荷完全一致，否则这张验算单退回、不打分。签发新版只接受与通过的原名单条目完全一致的组合；未通过或没有验算过的组合会被拒绝。验算按组提交结果，worker 中断后用 `running` 状态的记录恢复，只补未完成的教练组。
 
 ## 运行
 
@@ -52,4 +59,4 @@ docker compose down -v --remove-orphans
 
 `.env.example` 包含三个映射端口、DB_NAME/DB_USER/DB_PASSWORD、JWT_SECRET 和 SEED_DEMO。本地开发终端可另行指定 DATABASE_URL、REDIS_URL，按 `backend/requirements.txt` 装依赖，再分别运行 `uvicorn pool.app:app --reload` 与 `python -m pool.worker`。数据模型和服务在 `backend/pool`，演示脚本在 `backend/scripts`，页面、状态和组件在 `frontend/src`。
 
-轮次、报告、表单和角色值在 `backend/pool/constants.py` 声明，由 `cohorts.py`、`survey_routes.py`、`report_control.py`、`report_routes.py`、`form_control.py` 使用。前端对应 `frontend/src/types.js`，由 `pages/waves.js`、`pages/loadings.js`、`pages/forms.js` 和 `components/desk.js` 消费。本应用随工作区交付，当前没有单独开源许可证。
+轮次、报告、表单、验算和角色值在 `backend/pool/constants.py` 声明，由 `cohorts.py`、`survey_routes.py`、`report_control.py`、`report_routes.py`、`retention_control.py`、`retention_routes.py`、`form_control.py` 使用。验算的模型参数、打分与斯皮尔曼相关在 `factor_math.py`，验算单表在 `retention_models.py`。前端对应 `frontend/src/types.js`，由 `pages/waves.js`、`pages/loadings.js`、`pages/retention.js`、`pages/forms.js` 和 `components/desk.js` 消费。本应用随工作区交付，当前没有单独开源许可证。

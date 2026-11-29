@@ -20,6 +20,7 @@ def session_dependency() -> Iterator[Session]:
 
 
 def initialize():
-    from . import cohort_models, identity_models, report_models, survey_models, form_models
+    from . import (cohort_models, form_models, identity_models, report_models, retention_models,
+                   survey_models)
 
     Base.metadata.create_all(engine)

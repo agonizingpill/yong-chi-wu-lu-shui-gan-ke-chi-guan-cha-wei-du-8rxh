@@ -2,3 +2,4 @@ export const roles = {technician:'科目观察岗', supervisor:'教研核校', v
 export const waveStates = {collecting:'收集中', analyzing:'已冻结 · 拟合', review:'等待版次', sealed:'已封存'};
 export const reportStates = {queued:'队列中', ready:'需核校', failed:'计算退回', approved:'已核校'};
 export const formStates = {active:'现行', archived:'已归档'};
+export const retentionStates = {queued:'队列中', running:'验算中', ready:'已验算', failed:'验算退回'};

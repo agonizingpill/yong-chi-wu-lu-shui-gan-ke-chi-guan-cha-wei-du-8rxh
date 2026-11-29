@@ -1,7 +1,7 @@
 import {esc} from '../format.js';
 import {roles} from '../types.js';
 
-const sections = [['waves','班组回收'],['survey','匿名观察'],['loadings','负荷核校'],['editions','观察表版次']];
+const sections = [['waves','班组回收'],['survey','匿名观察'],['loadings','负荷核校'],['retention','留题验算'],['editions','观察表版次']];
 export const pill = text => `<span class="pill">${esc(text)}</span>`;
 export const empty = text => `<p class="empty">${esc(text)}</p>`;
 export const headline = (title,detail) => `<header class="heading"><h1>${esc(title)}</h1><p>${esc(detail)}</p></header>`;

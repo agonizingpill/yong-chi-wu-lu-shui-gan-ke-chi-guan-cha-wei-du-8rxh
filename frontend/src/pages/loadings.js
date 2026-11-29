@@ -21,7 +21,7 @@ export async function loadingsPage(root,ctx) {
       ${selected.state === 'ready' && actor().role === 'supervisor' ? `<form id="review-form">
           <label>核校意见<input name="note" minlength="6" required></label><button type="submit">确认负荷与反向条目</button>${inlineError}
         </form>` : ''}
-      ${selected.state === 'approved' ? '<a href="#editions">到观察表版次查阅或拟定新版</a>' : ''}
+      ${selected.state === 'approved' ? '<p><a href="#retention">到留题验算比较整表与留题</a> · <a href="#editions">到观察表版次查阅或拟定新版</a></p>' : ''}
     </article>` : empty('暂无可见的因子报告。观察岗可在收集达标后提交拟合。')}</section></div>`;
   root.querySelector('#reload').onclick=()=>ctx.refresh();
   handle(root.querySelector('#review-form'),async formElement=>{

@@ -7,7 +7,7 @@ from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from . import auth, cohorts, form_routes, report_routes, survey_routes
+from . import auth, cohorts, form_routes, report_routes, retention_routes, survey_routes
 from .database import initialize
 from .middlewares import correlate, prevent_stale_session, reject_integrity_conflict
 from .settings import REDIS_URL, SEED_DEMO
@@ -30,7 +30,7 @@ app.middleware("http")(prevent_stale_session)
 app.middleware("http")(correlate)
 app.add_exception_handler(IntegrityError, reject_integrity_conflict)
 
-for module in (auth, cohorts, form_routes, report_routes, survey_routes):
+for module in (auth, cohorts, form_routes, report_routes, retention_routes, survey_routes):
     app.include_router(module.router)
 
 
